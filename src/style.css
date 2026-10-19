@@ -32,3 +32,16 @@
   .summit-chest-open{animation:none}
   .cat[data-mood] img{transform:none}
 }
+
+/* Role-play dialogues: legible on iPhone and desktop, and usable without audio. */
+.dialogue-prompt{display:flex;align-items:flex-end;gap:16px;margin:22px 0 8px;text-align:left}
+.dialogue-prompt .cat{width:110px;min-width:88px;align-self:flex-end}
+.dialogue-bubble{flex:1;min-width:0;padding:19px 20px;border:1px solid #f0d2a9;border-radius:21px 21px 21px 5px;background:linear-gradient(155deg,#fff8ee,#ffeed9);box-shadow:0 6px 18px #8b5b2511}
+.dialogue-bubble strong{font-size:11px;color:#a46727}
+.dialogue-bubble p{margin-top:9px;font-size:16px;font-weight:650;line-height:1.55;color:#684326;overflow-wrap:anywhere}
+.dialogue-bubble button{display:inline-flex;align-items:center;gap:7px;border-radius:10px;padding:8px 12px;margin-top:12px;background:#fff;color:#b85d19;border:1px solid #f3d9bb;font-size:12px;font-weight:700}
+.dialogue-caption{text-align:left;margin-top:13px;font-size:12px;color:var(--muted)}
+[data-theme=dark] .dialogue-bubble{background:#433020;border-color:#765235}
+[data-theme=dark] .dialogue-bubble p{color:#f6dfc6}
+[data-theme=dark] .dialogue-bubble button{background:#392820;color:#ffc28d;border-color:#765235}
+@media(max-width:480px){.dialogue-prompt{gap:8px}.dialogue-prompt .cat{width:76px;min-width:76px}.dialogue-bubble{padding:13px}.dialogue-bubble p{font-size:14px}}

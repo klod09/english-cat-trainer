@@ -57,3 +57,9 @@
 .voice-list strong{font-size:12px}
 .voice-list ul{padding-left:19px;margin:9px 0 0;display:grid;gap:6px}
 .voice-list li{font-size:12px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+
+.review-card{align-items:center}
+.review-card>div:nth-child(2){min-width:0;flex:1}
+.review-skill{display:flex;flex-direction:column;gap:7px;margin-top:12px;color:var(--muted);font-size:11px}
+.review-skill select{font-size:12px;max-width:260px;min-height:40px;padding:7px 10px}
+.review-card>button{flex-shrink:0}

@@ -10,11 +10,11 @@ describe('Extended beginner curriculum', () => {
     expect(ids).toContain('a2-travel');
     expect(ids).toContain('a1-articles');
     expect(ids).toContain('a2-future-plans');
-    expect(lessons.length).toBe(16);
+    expect(lessons.length).toBe(272);
   });
 
   it('places new lessons before their level checkpoint', () => {
-    for (const level of ['A1', 'A2'] as const) {
+    for (const level of ['A1', 'A2', 'B1', 'B2'] as const) {
       const scoped = lessons.filter(lesson => lesson.level === level);
       expect(scoped.at(-1)?.checkpoint).toBe(true);
       expect(scoped.slice(0, -1).every(lesson => !lesson.checkpoint)).toBe(true);

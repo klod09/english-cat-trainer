@@ -14,4 +14,9 @@ test('настройки, резервная копия и отказ чужом
  const downloaded=page.waitForEvent('download');await page.getByRole('button',{name:'Экспорт JSON'}).click();const file=await downloaded;expect(file.suggestedFilename()).toBe('cat-english-backup.json');
  await page.locator('input[type=file]').setInputFiles({name:'foreign.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({version:1,user:'someone-else',events:[]}))});await expect(page.getByRole('alert')).toContainText('другому пользователю');
  await page.reload();await expect(page.getByRole('heading',{name:/Актас/})).toBeVisible();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+ await page.getByRole('button',{name:'Участники',exact:true}).filter({visible:true}).click();
+ await expect(page.getByRole('heading',{name:'Актас',exact:true})).toBeVisible();
+ await expect(page.getByText('Ты учишься на этом устройстве.',{exact:false})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Отправить приглашение',exact:true})).toHaveCount(0);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });

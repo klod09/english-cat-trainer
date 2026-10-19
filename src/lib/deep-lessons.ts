@@ -634,6 +634,6 @@ export const deepLessons: Lesson[] = units.map(unit => {
  exercises.push({kind:'read',prompt:unit.question,passage:unit.dialogue,options:unit.answers,answer:unit.correct,explanation:`Диалог: ${unit.dialogue}`});
  exercises.push({kind:'listen',prompt:'Выбери услышанную фразу',audio:unit.audio,options:unit.hear,answer:unit.audio,explanation:`В аудировании прозвучало: ${unit.audio}`});
  exercises.push({kind:'write',prompt:unit.write[0],answer:unit.write[1],explanation:`Правильный ответ: ${unit.write[1]}. ${unit.rule}`});
- exercises.push({kind:'choice',prompt:`Какой уровень задания: ${unit.title}?`,options:[unit.title,'Приветствия','Цвета'],answer:unit.title,explanation:`Это урок «${unit.title}».`});
+ exercises.push({kind:'choice',prompt:'Какой пример грамматически верный?',options:[unit.grammar[0][0].replace('_____', unit.grammar[0][2]), unit.grammar[0][0].replace('_____', unit.grammar[0][1].find(option => option !== unit.grammar[0][2]) ?? ''), unit.grammar[1][0].replace('_____', unit.grammar[1][1].find(option => option !== unit.grammar[1][2]) ?? '')],answer:unit.grammar[0][0].replace('_____', unit.grammar[0][2]),explanation:unit.grammar[0][3]});
  return {id:unit.id,level:unit.level,title:unit.title,description:'Грамматика, диалог и практические задания',explanation:unit.rule,words,exercises};
 });

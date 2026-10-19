@@ -1,3 +1,4 @@
+import { grammarPack } from './grammar-pack';
 import type { Lesson, Level, Exercise, Word } from './content';
 
 /**
@@ -350,7 +351,7 @@ function decode(entries: string): Word[] {
 function choice(prompt: string, options: string[], answer: string, explanation: string): Exercise {
   return { kind: 'choice', prompt, options, answer, explanation };
 }
-function buildExercises(words: Word[], phase: number): Exercise[] {
+function buildExercises(words: Word[], phase: number, level: Level, topicIndex: number): Exercise[] {
   const rotated = [...words.slice(phase % words.length), ...words.slice(0, phase % words.length)];
   const questions: Exercise[] = [];
   // Five recognition items, with the first repeated in a different direction.
@@ -391,6 +392,17 @@ function buildExercises(words: Word[], phase: number): Exercise[] {
   });
   const spelling = rotated[(phase+2)%words.length];
   questions.push({kind:'write', prompt:`Напиши по-английски: «${spelling.translation}».`, answer:spelling.word, explanation:`${spelling.translation} — ${spelling.word}.`});
+  // Fourth stage mixes vocabulary recall with a level-appropriate grammar question.
+  // This is deterministic and keeps the original exercise count and stored mistake indices.
+  if (phase === 3) {
+    const scoped = grammarPack.filter(lesson => lesson.level === level);
+    const grammarLesson = scoped[topicIndex % scoped.length];
+    const grammarItem = grammarLesson.exercises.find(exercise => exercise.kind === 'choice');
+    if (grammarItem) questions[5] = {
+      ...grammarItem,
+      explanation: `Грамматика: ${grammarLesson.title}. ${grammarItem.explanation}`
+    };
+  }
   return questions;
 }
 
@@ -405,7 +417,7 @@ export const fullCurriculum: Lesson[] = (Object.entries(themes) as [Level, Theme
       description: `Тема ${themeIndex+1} · этап ${phase+1} из 4`,
       explanation: `${theme.explanation} Освой новую лексику в контексте: ${words.map(w=>w.word).join(', ')}.`,
       words: phase === 0 ? words : [],
-      exercises: buildExercises(words, phase)
+      exercises: buildExercises(words, phase, level, themeIndex)
     }));
   })
 );

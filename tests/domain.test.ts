@@ -6,3 +6,4 @@ describe('SM-2',()=>{const now=new Date('2026-10-19T10:00:00Z');it('Новая �
 it('Ответы нормализуются без учёта регистра и пробелов',()=>expect(normalize('  Hello! ')).toBe('hello'));
 it('Серия засчитывается по реальным занятиям',()=>{expect(streak([event()],new Date('2026-10-20T10:00:00Z'))).toBe(1);expect(streak([],new Date())).toBe(0)});
 it('Каждое задание имеет допустимый ответ и объяснение',()=>{for(const l of lessons){expect(l.exercises.length).toBeGreaterThan(0);for(const e of l.exercises){expect(e.explanation.length).toBeGreaterThan(0);if(e.options)expect(e.options).toContain(e.answer);if(e.kind==='listen')expect(e.audio).toBeTruthy();}}});
+it('Повторение выбирает реальные ошибки',async()=>{const{reviewPlan}=await import('../src/lib/review-plan');expect(reviewPlan([])).toBeNull();const e=event();e.mistakes=[1];expect(reviewPlan([e])?.exercises[0]).toEqual(lessons[0].exercises[1]);expect(reviewPlan([e])?.exercises).toHaveLength(1)});

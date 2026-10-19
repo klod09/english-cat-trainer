@@ -18,3 +18,14 @@ export async function dictionary(word:string){
  const data={fetched:Date.now(),word,phonetic:item.phonetic??'',definition:item.meanings?.[0]?.definitions?.[0]?.definition??'',source:item.sourceUrls?.[0]??'https://dictionaryapi.dev/',license:item.license?.name??'Смотрите лицензию источника',licenseUrl:item.license?.url??'https://dictionaryapi.dev/'};
  await cachedSource(word,data);return data;
 }
+
+/** Обновляем ограниченную порцию устаревших слов при старте/восстановлении сети. */
+export async function refreshDictionary(words:string[]){
+ let fetched=0;
+ for(const word of [...new Set(words)].filter(w=>/^[a-z]+$/i.test(w))){
+  const cached=await cachedSource(word);
+  if(cached&&Date.now()-cached.fetched<7*86400000)continue;
+  await dictionary(word);if(++fetched>=3)break;
+ }
+ return fetched;
+}

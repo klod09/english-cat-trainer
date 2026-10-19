@@ -1,0 +1,3 @@
+[functions.cat-invite]
+# Проверка актуальной сессии выполняется внутри обработчика через Auth /user.
+verify_jwt = false

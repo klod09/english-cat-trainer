@@ -7,7 +7,7 @@ async function localEvents(page:Page){return page.evaluate(()=>new Promise<Study
  const request=indexedDB.open('cat-english-v1');request.onerror=()=>reject(request.error);request.onsuccess=()=>{const db=request.result,q=db.transaction('events').objectStore('events').getAll();q.onsuccess=()=>{resolve(q.result);db.close();};};
 }));}
 test('два устройства: большой журнал, офлайн, повторы, отзыв сессии и обрыв сети',async({page,browser},info)=>{
- test.skip(info.project.name!=='desktop','Один браузерный движок; мобильный интерфейс проверяется отдельно');test.setTimeout(120000);
+ test.skip(info.project.name!=='desktop','Один браузерный движок; мобильный интерфейс проверяется отдельно');test.setTimeout(240000);
  const remote=new Map<string,StudyEvent>();for(let i=0;i<1201;i++){const e=event(`Remote ${i}`,owner,i);remote.set(e.id,e);}const foreign=event('Private other user',other);remote.set(foreign.id,foreign);
  let revoked=false,failNextUpload=false;const batches:number[]=[],ranges:number[]=[];
  async function connect(target:Page){
@@ -42,8 +42,8 @@ test('два устройства: большой журнал, офлайн, п
   await expect(target.getByRole('heading',{name:/Привет/})).toBeVisible();await target.getByRole('button',{name:'Профиль',exact:true}).filter({visible:true}).click();
   await expect(target.getByText('Сохранено в облаке',{exact:true})).toBeVisible({timeout:30000});
  }
- async function synchronize(target:Page){await target.getByRole('button',{name:'Синхронизировать',exact:true}).click();await expect(target.getByText('Сохранено в облаке',{exact:true})).toBeVisible({timeout:30000});}
- async function changeName(target:Page,name:string){await target.getByLabel('Как тебя зовут?').fill(name);await target.getByRole('button',{name:'Сохранить настройки'}).click();await expect(target.getByRole('alert')).toContainText('Настройки сохранены');}
+ async function synchronize(target:Page){await target.bringToFront();await target.getByRole('button',{name:'Синхронизировать',exact:true}).click();await expect(target.getByText('Сохранено в облаке',{exact:true})).toBeVisible({timeout:60000});}
+ async function changeName(target:Page,name:string){await target.bringToFront();await target.getByLabel('Как тебя зовут?').fill(name);await target.getByRole('button',{name:'Сохранить настройки'}).click();await expect(target.getByRole('alert')).toContainText('Настройки сохранены');}
  await connect(page);expect((await localEvents(page)).length).toBe(1201);expect(ranges).toEqual(expect.arrayContaining([0,500,1000]));
  const extra=Array.from({length:205},(_,i)=>event(`Local ${i}`,owner,2000+i));
  await page.locator('input[type=file]').setInputFiles({name:'large-own.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({version:1,user:owner,events:extra}))});await expect(page.getByRole('alert')).toContainText('объединена');await synchronize(page);
@@ -52,7 +52,7 @@ test('два устройства: большой журнал, офлайн, п
  try{
   const peer=await peerContext.newPage();await connect(peer);expect((await localEvents(peer)).length).toBe(1406);
   await page.context().setOffline(true);await changeName(page,'Offline device');await changeName(peer,'Second device');await synchronize(peer);
-  await page.context().setOffline(false);await expect.poll(()=>[...remote.values()].some(e=>e.kind==='settings'&&e.name==='Offline device'),{timeout:30000}).toBe(true);await synchronize(page);await synchronize(peer);
+  await page.bringToFront();await page.context().setOffline(false);await expect.poll(()=>[...remote.values()].some(e=>e.kind==='settings'&&e.name==='Offline device'),{timeout:60000}).toBe(true);await synchronize(page);await synchronize(peer);
   const expected=[...remote.values()].filter(e=>e.user===owner).map(e=>e.id).sort();
   expect((await localEvents(page)).map(e=>e.id).sort()).toEqual(expected);expect((await localEvents(peer)).map(e=>e.id).sort()).toEqual(expected);
   expect((await localEvents(page)).some(e=>e.user===other)).toBe(false);

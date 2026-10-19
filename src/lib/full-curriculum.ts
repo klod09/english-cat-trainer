@@ -364,12 +364,31 @@ function buildExercises(words: Word[], phase: number): Exercise[] {
     const item = rotated[(i + phase) % words.length];
     questions.push(choice(`Выбери английское слово: «${item.translation}»`, [item.word, ...rotated.filter(x => x.word !== item.word).slice(0, 2).map(x => x.word)], item.word, `Правильно: ${item.word}. ${item.example}`));
   }
+  // Listening uses complete contextual sentences rather than a one-word audio quiz.
   for (let i = 0; i < 2; i++) {
     const item = rotated[(i + 1) % words.length];
-    questions.push({kind:'listen', prompt:'Какое слово ты слышишь?', audio:item.word, options:[item.word,...rotated.filter(x=>x.word!==item.word).slice(0,2).map(x=>x.word)], answer:item.word, explanation:`Это «${item.word}» — ${item.translation}.`});
+    const alternatives = rotated.filter(x => x.word !== item.word).slice(0, 2).map(x => x.example);
+    questions.push({
+      kind:'listen',
+      prompt:'Какое предложение ты услышал?',
+      audio:item.example,
+      options:[item.example, ...alternatives],
+      answer:item.example,
+      explanation:`Ты услышал: «${item.example}» Слово ${item.word} означает «${item.translation}».`
+    });
   }
+  // Reading now involves scanning a four-sentence text rather than one isolated line.
   const reading = rotated[phase % words.length];
-  questions.push({kind:'read', prompt:'Какое слово встречается в предложении?', passage:reading.example, options:[reading.word,...rotated.filter(x=>x.word!==reading.word).slice(0,2).map(x=>x.word)], answer:reading.word, explanation:`Найди слово «${reading.word}» в предложении: ${reading.example}`});
+  const passage = rotated.map(item => item.example).join(' ');
+  const options = [reading.example, 'There is no information about this in the text.', 'All the sentences describe the same person.'];
+  questions.push({
+    kind:'read',
+    prompt:`Какое предложение в тексте содержит слово «${reading.word}»?`,
+    passage,
+    options,
+    answer:reading.example,
+    explanation:`Найди в тексте: «${reading.example}». Здесь ${reading.word} — «${reading.translation}».`
+  });
   const spelling = rotated[(phase+2)%words.length];
   questions.push({kind:'write', prompt:`Напиши по-английски: «${spelling.translation}».`, answer:spelling.word, explanation:`${spelling.translation} — ${spelling.word}.`});
   return questions;

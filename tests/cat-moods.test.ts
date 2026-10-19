@@ -5,7 +5,7 @@ import { Cat } from '../src/components/Cat';
 
 describe('Ryzhik mascot moods', () => {
   it('keeps the same original cat illustration for all moods', () => {
-    for (const mood of ['read', 'listen', 'award', 'cheer'] as const) {
+    for (const mood of ['read', 'listen', 'award', 'cheer','think','write','rest'] as const) {
       const html = renderToStaticMarkup(createElement(Cat, { mood }));
       expect(html).toContain('/cat.svg');
       expect(html).toContain(`data-mood="${mood}"`);

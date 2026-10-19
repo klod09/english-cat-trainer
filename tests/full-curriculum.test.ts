@@ -4,11 +4,11 @@ import { lessons, levels } from '../src/lib/content';
 import { progress, unlocked, type StudyEvent } from '../src/lib/domain';
 
 describe('Full-length A1-B2 curriculum', () => {
-  it('contains 64 distinct topics, 256 staged lessons and 2560 scaffolded tasks', () => {
+  it('contains 64 distinct topics, 256 staged lessons and 3328 scaffolded/contextual tasks', () => {
     expect(fullCurriculum).toHaveLength(256);
-    expect(fullCurriculum.reduce((count, lesson) => count + lesson.exercises.length, 0)).toBe(2560);
+    expect(fullCurriculum.reduce((count, lesson) => count + lesson.exercises.length, 0)).toBe(3328);
     expect(lessons).toHaveLength(320);
-    expect(lessons.reduce((count, lesson) => count + lesson.exercises.length, 0)).toBe(3036);
+    expect(lessons.reduce((count, lesson) => count + lesson.exercises.length, 0)).toBe(3804);
     expect(new Set(lessons.map(lesson => lesson.id)).size).toBe(lessons.length);
   });
 
@@ -23,8 +23,8 @@ describe('Full-length A1-B2 curriculum', () => {
 
   it('contains valid answers and enough activity variety for every session', () => {
     for (const lesson of fullCurriculum) {
-      expect(lesson.exercises).toHaveLength(10);
-      expect(new Set(lesson.exercises.map(exercise => exercise.kind))).toEqual(new Set(['choice', 'listen', 'read', 'write']));
+      expect(lesson.exercises).toHaveLength(13);
+      expect(new Set(lesson.exercises.map(exercise => exercise.kind))).toEqual(new Set(['choice', 'listen', 'read', 'write','dialogue']));
       for (const exercise of lesson.exercises) {
         expect(exercise.prompt.trim()).not.toBe('');
         expect(exercise.answer.trim()).not.toBe('');
@@ -41,7 +41,7 @@ describe('Full-length A1-B2 curriculum', () => {
 
   it('uses full sentence listening and multi-sentence reading in every staged lesson', () => {
     for (const lesson of fullCurriculum) {
-      const listening = lesson.exercises.filter(e => e.kind === 'listen');
+      const listening = lesson.exercises.slice(0,10).filter(e => e.kind === 'listen');
       const reading = lesson.exercises.find(e => e.kind === 'read');
       expect(listening).toHaveLength(2);
       for (const e of listening) {

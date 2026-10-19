@@ -1,4 +1,5 @@
 import { grammarPack } from './grammar-pack';
+import {contextualExercises,topicContexts} from './topic-contexts';
 import type { Lesson, Level, Exercise, Word } from './content';
 
 /**
@@ -406,7 +407,7 @@ function buildExercises(words: Word[], phase: number, level: Level, topicIndex: 
   return questions;
 }
 
-/** 256 staged lessons, 2,560 exercises; stable IDs for offline history. */
+/** 256 staged lessons; original 2,560 tasks plus 768 contextual tasks, appended for stable history. */
 export const fullCurriculum: Lesson[] = (Object.entries(themes) as [Level, Theme[]][]).flatMap(([level, topics]) =>
   topics.flatMap((theme, themeIndex) => {
     const words = decode(theme.entries);
@@ -417,7 +418,8 @@ export const fullCurriculum: Lesson[] = (Object.entries(themes) as [Level, Theme
       description: `Тема ${themeIndex+1} · этап ${phase+1} из 4`,
       explanation: `${theme.explanation} Освой новую лексику в контексте: ${words.map(w=>w.word).join(', ')}.`,
       words: phase === 0 ? words : [],
-      exercises: buildExercises(words, phase, level, themeIndex)
+      exercises: [...buildExercises(words, phase, level, themeIndex),...contextualExercises(level,themeIndex,phase)],
+      practicePrompt:topicContexts[level][themeIndex].writing,
     }));
   })
 );

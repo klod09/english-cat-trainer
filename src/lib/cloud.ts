@@ -26,19 +26,23 @@ async function syncJournal(cloud:SupabaseClient,user:string){
 }
 export async function dictionary(word:string){
  const cached=await cachedSource(word);if(cached&&Date.now()-cached.fetched<7*86400000)return cached;
+ const stale=cached&&cached.license&&/^https:\/\//.test(cached.licenseUrl??'')?{...cached,stale:true}:null;
+ if(typeof navigator!=='undefined'&&navigator.onLine===false){if(stale)return stale;throw Error('Без интернета доступен встроенный словарь и ранее сохранённые определения.');}
+ try{
  const response=await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`,{signal:AbortSignal.timeout(8000)});if(!response.ok)throw Error('Словарь временно недоступен. Встроенные слова доступны офлайн.');
  const entries=await response.json();const item=entries[0];
  const data={fetched:Date.now(),word,phonetic:item.phonetic??'',definition:item.meanings?.[0]?.definitions?.[0]?.definition??'',source:typeof item.sourceUrls?.[0]==='string'&&item.sourceUrls[0].startsWith('https://')?item.sourceUrls[0]:'https://dictionaryapi.dev/',license:item.license?.name??'Смотрите лицензию источника',licenseUrl:item.license?.url??'https://dictionaryapi.dev/'};
  if(item.license?.name&&/^https:\/\//.test(item.license?.url??''))await cachedSource(word,data);return data;
+ }catch(error){if(stale)return stale;throw error;}
 }
 
 /** Обновляем ограниченную порцию устаревших слов при старте/восстановлении сети. */
 export async function refreshDictionary(words:string[]){
- let fetched=0;
+ let fetched=0,attempted=0;
  for(const word of [...new Set(words)].filter(w=>/^[a-z]+$/i.test(w))){
   const cached=await cachedSource(word);
   if(cached&&Date.now()-cached.fetched<7*86400000)continue;
-  await dictionary(word);if(++fetched>=3)break;
+  const result=await dictionary(word);attempted++;if(!result.stale)fetched++;if(attempted>=3)break;
  }
  return fetched;
 }

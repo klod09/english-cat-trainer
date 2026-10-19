@@ -16,9 +16,9 @@ describe('Integrated revision grammar',()=>{
    }
   }
  });
- it('preserves ten tasks per session and stable curriculum IDs',()=>{
+ it('preserves original task positions and stable curriculum IDs when appending context',()=>{
   expect(fullCurriculum).toHaveLength(256);
-  for(const lesson of fullCurriculum)expect(lesson.exercises).toHaveLength(10);
+  for(const lesson of fullCurriculum)expect(lesson.exercises).toHaveLength(13);
   expect(fullCurriculum[0].id).toBe('curr-a1-01-1');
  });
 });

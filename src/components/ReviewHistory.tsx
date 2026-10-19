@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import {ChevronLeft,RefreshCw} from 'lucide-react';
+import {Cat} from './Cat';
 import {lessons,levels} from '../lib/content';
 import type {StudyEvent} from '../lib/domain';
 import {mistakeHistory} from '../lib/mistake-history';
@@ -26,7 +27,7 @@ export function ReviewHistory({events,onBack,onReview}:{events:StudyEvent[];onBa
    <div className="inline-actions"><button className="primary" onClick={()=>onReview(skill,level,status==='open'?'mistakes':'mixed')}>{status==='open'?'Повторить задания':'Смешанная тренировка'}</button></div>
    <p className="muted">Исправления в старых повторениях могут отсутствовать в истории. Уровень обозначает материал курса, а не оценку твоих знаний.</p>
   </section>
-  {!items.length?<section className="card" role="status"><h3>{status==='open'?'Ошибок для повторения пока нет':'Исправленных ошибок пока нет'}</h3><p>{status==='open'?'Здесь появятся сложные задания из завершённых уроков и новых повторений.':'Пройди сложное задание без ошибки с первой попытки — и оно появится здесь.'}</p></section>
+  {!items.length?<section className="card" role="status"><Cat mood="rest" className="rest-cat"/><h3>{status==='open'?'Ошибок для повторения пока нет':'Исправленных ошибок пока нет'}</h3><p>{status==='open'?'Здесь появятся сложные задания из завершённых уроков и новых повторений.':'Пройди сложное задание без ошибки с первой попытки — и оно появится здесь.'}</p></section>
    :<div className="mistake-list">{items.slice(0,limit).map(item=>{
     const lesson=lessons.find(lesson=>lesson.id===item.lesson)!,exercise=lesson.exercises[item.index];
     return <article className="card mistake-card" key={`${item.lesson}:${item.index}`}><small>{lesson.level} · {lesson.title} · {skillLabels[exercise.kind]}</small><h2>{exercise.prompt}</h2><p>{item.correctedAt?'Исправлено':'Нужно повторить'} · Ошибок: {item.failures} · {new Date(item.correctedAt??item.lastFailedAt).toLocaleDateString('ru-RU')}</p><details><summary>Разобрать ответ</summary>{exercise.audio&&<p>{exercise.audio}</p>}{exercise.passage&&<p>{exercise.passage}</p>}<p><strong>Правильный ответ: {exercise.answer}</strong></p><p>{exercise.explanation}</p></details></article>;

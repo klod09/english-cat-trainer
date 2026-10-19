@@ -1,11 +1,24 @@
-import {createClient} from '@supabase/supabase-js';
+import {createClient,type SupabaseClient} from '@supabase/supabase-js';
 import {eventSchema,type StudyEvent} from './domain';
 import {readEvents,saveEvents,cachedSource} from './storage';
 const url=import.meta.env.VITE_SUPABASE_URL;
 const key=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 export const cloud=url&&key?createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'cat-english-auth-v1'}}):null;
-export async function sync(user:string){
- if(!cloud||!navigator.onLine)return;
+const syncing=new Map<string,{task:Promise<void>;requested:boolean}>();
+export function sync(user:string):Promise<void>{
+ const pending=syncing.get(user);if(pending){pending.requested=true;return pending.task;}
+ if(!cloud||!navigator.onLine)return Promise.resolve();
+ // Таймер, восстановление сети и завершение урока могут совпасть.
+ // Повторный запрос требует ещё одного прохода: за время обмена мог
+ // сохраниться новый результат урока. Все вызывающие ждут и этот проход.
+ const client=cloud;
+ const state={task:Promise.resolve(),requested:false};
+ state.task=(async()=>{
+  do{state.requested=false;await syncJournal(client,user);}while(state.requested);
+ })().finally(()=>{syncing.delete(user);});
+ syncing.set(user,state);return state.task;
+}
+async function syncJournal(cloud:SupabaseClient,user:string){
  const {data:{user:verified},error:authError}=await cloud.auth.getUser();if(authError||verified?.id!==user)throw Error('Для синхронизации войдите повторно');
  const local=await readEvents(user);
  for(let i=0;i<local.length;i+=100){const {error}=await cloud.from('sync_operations').upsert(local.slice(i,i+100).map(event=>({id:event.id,user_id:user,event})),{onConflict:'id',ignoreDuplicates:true});if(error)throw error;}

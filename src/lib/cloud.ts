@@ -15,8 +15,8 @@ export async function dictionary(word:string){
  const cached=await cachedSource(word);if(cached&&Date.now()-cached.fetched<7*86400000)return cached;
  const response=await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`,{signal:AbortSignal.timeout(8000)});if(!response.ok)throw Error('Словарь временно недоступен. Встроенные слова доступны офлайн.');
  const entries=await response.json();const item=entries[0];
- const data={fetched:Date.now(),word,phonetic:item.phonetic??'',definition:item.meanings?.[0]?.definitions?.[0]?.definition??'',source:item.sourceUrls?.[0]??'https://dictionaryapi.dev/',license:item.license?.name??'Смотрите лицензию источника',licenseUrl:item.license?.url??'https://dictionaryapi.dev/'};
- await cachedSource(word,data);return data;
+ const data={fetched:Date.now(),word,phonetic:item.phonetic??'',definition:item.meanings?.[0]?.definitions?.[0]?.definition??'',source:typeof item.sourceUrls?.[0]==='string'&&item.sourceUrls[0].startsWith('https://')?item.sourceUrls[0]:'https://dictionaryapi.dev/',license:item.license?.name??'Смотрите лицензию источника',licenseUrl:item.license?.url??'https://dictionaryapi.dev/'};
+ if(item.license?.name&&/^https:\/\//.test(item.license?.url??''))await cachedSource(word,data);return data;
 }
 
 /** Обновляем ограниченную порцию устаревших слов при старте/восстановлении сети. */

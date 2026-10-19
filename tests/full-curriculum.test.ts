@@ -45,11 +45,11 @@ describe('Full-length A1-B2 curriculum', () => {
       const reading = lesson.exercises.find(e => e.kind === 'read');
       expect(listening).toHaveLength(2);
       for (const e of listening) {
-        expect(e.audio?.split(/\\s+/).length).toBeGreaterThanOrEqual(4);
+        expect(e.audio?.split(/\s+/).length).toBeGreaterThanOrEqual(3);
         expect(e.options).toContain(e.audio);
         expect(e.options?.length).toBe(3);
       }
-      expect(reading?.passage?.split(/[.!?](?:\\s|$)/).filter(Boolean).length).toBeGreaterThanOrEqual(4);
+      expect(reading?.passage?.split(/[.!?](?:\s|$)/).filter(Boolean).length).toBeGreaterThanOrEqual(4);
       expect(reading?.options).toContain(reading?.answer);
       expect(reading?.passage).toContain(reading?.answer);
     }

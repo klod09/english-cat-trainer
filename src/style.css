@@ -63,6 +63,14 @@
 .review-skill{display:flex;flex-direction:column;gap:7px;margin-top:12px;color:var(--muted);font-size:11px}
 .review-skill select{font-size:12px;max-width:260px;min-height:40px;padding:7px 10px}
 .review-card>button{flex-shrink:0}
+.review-filters{display:flex;flex-wrap:wrap;gap:14px}
+.review-filters>label{flex:1;min-width:150px}
+.review-filters select{max-width:none}
+.mistake-list{display:grid;gap:16px;margin-top:20px}
+.mistake-card h2{font-size:19px;margin:12px 0;overflow-wrap:anywhere}
+.mistake-card small,.mistake-card>p{color:var(--muted);font-size:12px}
+.mistake-card summary{cursor:pointer;font-size:13px;font-weight:650;padding:14px 0}
+.mistake-card details p{margin:10px 0;font-size:13px;overflow-wrap:anywhere}
 
 .participants-toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:22px 0}
 .participants-toolbar p{font-size:13px;color:var(--muted)}

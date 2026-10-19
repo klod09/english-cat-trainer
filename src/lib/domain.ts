@@ -1,8 +1,12 @@
 import { z } from 'zod';
 import { lessons } from './content';
 const card=z.object({ease:z.number().min(1.3).max(10),intervalDays:z.number().int().nonnegative(),reps:z.number().int().nonnegative(),dueISO:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),lastISO:z.string().nullable()});
+const reviewItem=z.object({lesson:z.string(),index:z.number().int().nonnegative(),sourceAttempt:z.string().uuid()})
+ .refine(item=>{const lesson=lessons.find(l=>l.id===item.lesson);return !!lesson&&item.index<lesson.exercises.length;},'Неизвестное исходное задание');
+const reviewItems=z.array(reviewItem).min(1).max(8).refine(items=>new Set(items.map(item=>`${item.lesson}:${item.index}`)).size===items.length,'Задания повторяются');
 export const eventSchema=z.discriminatedUnion('kind',[
- z.object({id:z.string().uuid(),user:z.string(),at:z.string().datetime(),kind:z.literal('lesson'),lesson:z.string().refine(id=>id==='review'||lessons.some(l=>l.id===id)),score:z.number().min(0).max(1),seconds:z.number().int().min(0).max(86400),mistakes:z.array(z.number().int().nonnegative())}),
+ z.object({id:z.string().uuid(),user:z.string(),at:z.string().datetime(),kind:z.literal('lesson'),lesson:z.string().refine(id=>id==='review'||lessons.some(l=>l.id===id)),score:z.number().min(0).max(1),seconds:z.number().int().min(0).max(86400),mistakes:z.array(z.number().int().nonnegative()),reviewItems:reviewItems.optional()})
+  .refine(event=>!event.reviewItems||event.lesson==='review','Связи заданий разрешены только для повторения'),
  z.object({id:z.string().uuid(),user:z.string(),at:z.string().datetime(),kind:z.literal('word'),word:z.string().max(100),card,favorite:z.boolean()}),
  z.object({id:z.string().uuid(),user:z.string(),at:z.string().datetime(),kind:z.literal('settings'),name:z.string().max(40),goal:z.union([z.literal(15),z.literal(30),z.literal(45),z.literal(60)]),theme:z.enum(['light','dark']),sound:z.boolean(),motion:z.boolean()})
 ]);

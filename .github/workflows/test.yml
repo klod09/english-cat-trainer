@@ -27,3 +27,5 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e:participants
+      - run: npm run build
+      - run: npm run test:e2e

@@ -7,8 +7,8 @@ describe('Full-length A1-B2 curriculum', () => {
   it('contains 64 distinct topics, 256 staged lessons and 2560 scaffolded tasks', () => {
     expect(fullCurriculum).toHaveLength(256);
     expect(fullCurriculum.reduce((count, lesson) => count + lesson.exercises.length, 0)).toBe(2560);
-    expect(lessons).toHaveLength(280);
-    expect(lessons.reduce((count, lesson) => count + lesson.exercises.length, 0)).toBe(2680);
+    expect(lessons).toHaveLength(284);
+    expect(lessons.reduce((count, lesson) => count + lesson.exercises.length, 0)).toBe(2712);
     expect(new Set(lessons.map(lesson => lesson.id)).size).toBe(lessons.length);
   });
 

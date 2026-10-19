@@ -26,6 +26,8 @@ beforeAll(async()=>{
  await asUser(admin);
  const result=await db.query<{id:string}>("select public.reserve_invitation('invited@example.com') as id");
  reservation=result.rows[0].id;
+ await db.exec('reset role');
+ await db.exec(readFileSync('supabase/migrations/20261019175329_private_invitation_reservation.sql','utf8'));
 },20000);
 afterAll(async()=>{await db?.close();});
 
@@ -47,6 +49,8 @@ it('закрывает все RPC и их внутренние реализац�
   "select public.cat_update_profile('X','cat')",
   `select public.cat_cancel_invitation('${reservation}')`,
   'select * from cat_private.participants()',
+  "select public.reserve_invitation('blocked@example.com')",
+  "select cat_private.reserve_invitation('blocked@example.com')",
  ])await expect(db.query(sql)).rejects.toThrow();
 });
 
@@ -55,6 +59,8 @@ it('не доверяет одной роли authenticated без членст�
  await expect(db.query('select * from public.cat_participants()')).rejects.toThrow('участника');
  await expect(db.query("select public.cat_update_profile('Stranger','cat')")).rejects.toThrow('участника');
  await expect(db.query('select public.cat_cancel_invitation($1)',[reservation])).rejects.toThrow('администратора');
+ await expect(db.query("select public.reserve_invitation('blocked@example.com')")).rejects.toThrow('администратора');
+ await expect(db.query("select cat_private.reserve_invitation('blocked@example.com')")).rejects.toThrow('администратора');
  await asUser('');
  await expect(db.query('select * from public.cat_participants()')).rejects.toThrow('участника');
 });
@@ -84,6 +90,7 @@ it('не разрешает участнику отменять приглаше
  await db.exec('reset role');await db.query('update auth.users set email_confirmed_at=null where id=$1',[admin]);
  await asUser(admin);
  await expect(db.query('select public.cat_cancel_invitation($1)',[reservation])).rejects.toThrow('подтверждённый');
+ await expect(db.query("select public.reserve_invitation('blocked@example.com')")).rejects.toThrow('подтверждённый');
  await db.exec('reset role');await db.query('update auth.users set email_confirmed_at=now() where id=$1',[admin]);
 });
 
@@ -99,13 +106,28 @@ it('публичные RPC работают без повышения прав, 
  const functions=await db.query<{nspname:string;proname:string;prosecdef:boolean;proconfig:string[];anonymous:boolean}>(`
  select n.nspname,p.proname,p.prosecdef,p.proconfig,has_function_privilege('anon',p.oid,'execute') as anonymous
  from pg_proc p join pg_namespace n on n.oid=p.pronamespace
- where n.nspname='cat_private' or (n.nspname='public' and p.proname in ('cat_participants','cat_update_profile','cat_cancel_invitation'))`);
- expect(functions.rows).toHaveLength(6);
+ where n.nspname='cat_private' or (n.nspname='public' and p.proname in ('cat_participants','cat_update_profile','cat_cancel_invitation','reserve_invitation'))`);
+ expect(functions.rows).toHaveLength(8);
  for(const row of functions.rows){
   expect(row.anonymous).toBe(false);
   expect(row.prosecdef).toBe(row.nspname==='cat_private');
   expect(row.proconfig).toContain('search_path=""');
  }
+});
+
+it('после переноса сохраняет аккаунты, резерв и проверки привилегированного резервирования',async()=>{
+ await asUser(learner);
+ await expect(db.query("select public.reserve_invitation('blocked@example.com')")).rejects.toThrow('администратора');
+ await asUser(admin);
+ expect((await db.query<{id:string}>("select public.reserve_invitation('invited@example.com') as id")).rows[0].id).toBe(reservation);
+ for(const email of ['',null,'invalid'])await expect(db.query('select public.reserve_invitation($1)',[email])).rejects.toThrow('почту');
+ expect((await db.query('select * from public.cat_participants()')).rows).toHaveLength(2);
+ await db.exec('reset role');
+ expect((await db.query('select * from auth.users')).rows).toHaveLength(2);
+ expect((await db.query('select * from public.invitations')).rows).toHaveLength(2);
+ const exposed=await db.query(`select p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+ where n.nspname='public' and p.prosecdef and has_function_privilege('authenticated',p.oid,'execute')`);
+ expect(exposed.rows).toEqual([]);
 });
 
 it('отмена освобождает место, блокирует регистрацию по старому резерву и допускает новое приглашение',async()=>{

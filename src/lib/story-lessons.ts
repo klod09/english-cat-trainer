@@ -372,7 +372,7 @@ const stories:Story[]=[
 
 export const storyLessons:Lesson[]=stories.map(story=>{
   const words:Word[]=story.words.map(([word,translation,example])=>({word,translation,example,ipa:''}));
-  const choices=(items:Question[]):Exercise[]=items.map(([prompt,options,answer,explanation])=>({kind:'choice',prompt,options,answer,explanation}));
+  const choices=(items:Question[]):Exercise[]=>items.map(([prompt,options,answer,explanation])=>({kind:'choice',prompt,options,answer,explanation}));
   const reading:Exercise[]=story.qa.map(([prompt,options,answer,explanation])=>({kind:'read',prompt,options,answer,explanation,passage:story.passage}));
   return {
     id:story.id,level:story.level,title:story.title,

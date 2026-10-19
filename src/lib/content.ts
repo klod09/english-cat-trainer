@@ -1,9 +1,10 @@
+import { conversationLessons } from './conversations';
 import { storyLessons } from './story-lessons';
 import { deepLessons } from './deep-lessons';
 import { fullCurriculum } from './full-curriculum';
 import { beginnerLessons } from './beginner-lessons';
 export type Level='A1'|'A2'|'B1'|'B2';
-export type Exercise={kind:'choice'|'listen'|'read'|'write';prompt:string;options?:string[];answer:string;explanation:string;passage?:string;audio?:string};
+export type Exercise={kind:'choice'|'listen'|'read'|'write'|'dialogue';prompt:string;options?:string[];answer:string;explanation:string;passage?:string;audio?:string};
 export type Word={word:string;translation:string;ipa:string;example:string};
 export type Lesson={id:string;level:Level;title:string;description:string;explanation:string;words:Word[];exercises:Exercise[];checkpoint?:boolean};
 const w=(word:string,translation:string,ipa:string,example:string):Word=>({word,translation,ipa,example});
@@ -16,22 +17,26 @@ export const lessons:Lesson[]=[
 ...beginnerLessons.filter(lesson => lesson.level === 'A1'),
 ...deepLessons.filter(lesson => lesson.level === 'A1'),
 ...storyLessons.filter(lesson => lesson.level === 'A1'),
+...conversationLessons.filter(lesson => lesson.level === 'A1'),
 ...fullCurriculum.filter(lesson => lesson.level === 'A1'),
 {id:'a1-check',level:'A1',title:'Первая вершина',description:'Контрольный урок A1',checkpoint:true,explanation:'Повторим приветствия, семью и to be. I am, he/she/it is, we/you/they are.',words:[],exercises:[q('They _____ students.',['am','is','are'],'are','С they используем are.'),{kind:'write',prompt:'Напиши по-английски «семья».',answer:'family',explanation:'Family — семья.'},q('Что значит Good morning?',['Доброе утро','Добрый вечер','Спасибо'],'Доброе утро','Morning означает утро.')]},
 {id:'a2-travel',level:'A2',title:'В путь!',description:'Past Simple и путешествия',explanation:'Past Simple описывает завершённое действие в прошлом. У правильных глаголов добавляем -ed: visit → visited. Go → went — неправильный глагол. В вопросе после did используем начальную форму.',words:[w('journey','путешествие','/ˈdʒɜːni/','Our journey was wonderful.'),w('ticket','билет','/ˈtɪkɪt/','I bought a ticket.')],exercises:[q('Yesterday I _____ to London.',['go','went','going'],'went','Прошедшая форма go — went.'),q('Where did she _____?',['stayed','stay','stays'],'stay','После did нужна начальная форма глагола.'),q('Куда они едут?',['To the airport','To the hotel','To the station'],'To the airport','We are going to the airport.','listen',{audio:'We are going to the airport.'})]},
 ...beginnerLessons.filter(lesson => lesson.level === 'A2'),
 ...deepLessons.filter(lesson => lesson.level === 'A2'),
 ...storyLessons.filter(lesson => lesson.level === 'A2'),
+...conversationLessons.filter(lesson => lesson.level === 'A2'),
 ...fullCurriculum.filter(lesson => lesson.level === 'A2'),
 {id:'a2-check',level:'A2',title:'Истории путешествий',description:'Контрольный урок A2',checkpoint:true,explanation:'Present Perfect связывает опыт с настоящим: have/has + причастие. Past Simple используется с завершённым временем: yesterday, last year.',words:[w('experience','опыт','/ɪkˈspɪəriəns/','It was a great experience.')],exercises:[q('I have never _____ to Paris.',['be','been','was'],'been','Have been — побывал.'),q('Last year we _____ Italy.',['visited','have visited','visit'],'visited','Last year — завершённое время, нужен Past Simple.'),q('This ticket is _____ than that one.',['cheap','cheaper','cheapest'],'cheaper','Сравнительная степень cheap — cheaper.')]},
 {id:'b1-stories',level:'B1',title:'Рассказываем истории',description:'Условия, пассивный залог и детали',explanation:'Second Conditional: If + Past Simple, would + глагол. Для воображаемой ситуации сейчас: If I had time, I would travel. Пассив: be + причастие.',words:[w('opportunity','возможность','/ˌɒpəˈtjuːnəti/','This is a great opportunity.')],exercises:[q('If I had time, I _____ travel.',['will','would','can'],'would','Во втором условном используем would.'),q('The book _____ in 1990.',['wrote','was written','has writing'],'was written','Пассив в прошлом: was + written.'),q('Что случилось, когда зазвонил телефон?',['She was reading','She was sleeping','She was cooking'],'She was reading','She was reading when the phone rang.','read',{passage:'Anna was reading a book when the phone rang. Her friend wanted to discuss their travel plans.'})]},
 ...deepLessons.filter(lesson => lesson.level === 'B1'),
 ...storyLessons.filter(lesson => lesson.level === 'B1'),
+...conversationLessons.filter(lesson => lesson.level === 'B1'),
 ...fullCurriculum.filter(lesson => lesson.level === 'B1'),
 {id:'b1-check',level:'B1',title:'Уверенный собеседник',description:'Контрольный урок B1',checkpoint:true,explanation:'Косвенная речь часто сдвигает время назад: “I am tired” → He said he was tired. Who относится к людям, which — к предметам.',words:[],exercises:[q('He said he _____ tired.',['is','was','be'],'was','В косвенной речи am переходит в was.'),q('The person _____ called is my friend.',['which','who','where'],'who','Who относится к человеку.'),{kind:'write',prompt:'Впиши: If I were you, I _____ study more.',answer:'would',explanation:'Second Conditional: would + глагол.'}]},
 {id:'b2-discussion',level:'B2',title:'Выражаем мнение',description:'Аргументы и сложные условия',explanation:'Third Conditional о нереальном прошлом: If + had + причастие, would have + причастие. However — однако; moreover — более того. Must have + причастие выражает уверенный вывод о прошлом.',words:[w('nevertheless','тем не менее','/ˌnevəðəˈles/','It was difficult; nevertheless, we succeeded.'),w('evidence','доказательства','/ˈevɪdəns/','We need more evidence.')],exercises:[q('If I had known, I _____ helped.',['would','would have','will have'],'would have','Third Conditional: would have + причастие.'),q('She must have _____ already.',['leave','left','leaving'],'left','Modal perfect: must have + left.'),q('Какой союз выражает противопоставление?',['Moreover','However','Therefore'],'However','However — однако, противопоставление.')]},
 ...deepLessons.filter(lesson => lesson.level === 'B2'),
 ...storyLessons.filter(lesson => lesson.level === 'B2'),
+...conversationLessons.filter(lesson => lesson.level === 'B2'),
 ...fullCurriculum.filter(lesson => lesson.level === 'B2'),
 {id:'b2-check',level:'B2',title:'Новая высота',description:'Контрольный урок B2',checkpoint:true,explanation:'Повторим сложный пассив и устойчивые сочетания. Take responsibility — брать ответственность. It is believed that… — Считается, что…',words:[],exercises:[q('You should _____ responsibility.',['do','make','take'],'take','Устойчивое сочетание take responsibility.'),q('It is _____ that the plan will work.',['believe','believed','believing'],'believed','Безличный пассив: It is believed that…'),q('The proposal was rejected. _____, the team continued.',['Nevertheless','Because','Moreover'],'Nevertheless','Nevertheless связывает противопоставленные идеи.')]}
 ];

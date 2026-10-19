@@ -3,7 +3,7 @@ import {Headphones,RefreshCw,Volume2,WifiOff} from 'lucide-react';
 import {preferredVoice,savePreferredVoice} from '../lib/offline';
 
 type VoiceStatus={name:string;lang:string;local:boolean;uri:string};
-export function VoiceDiagnostics({say}:{say:(text:string,rate?:number)=>void}){
+export function VoiceDiagnostics({say}:{say:(text:string,rate?:number,browserDefault?:boolean)=>void}){
  const[voices,setVoices]=useState<VoiceStatus[]>([]);
  const[supported,setSupported]=useState(false);
  const[online,setOnline]=useState(typeof navigator==='undefined'?true:navigator.onLine);
@@ -30,7 +30,7 @@ export function VoiceDiagnostics({say}:{say:(text:string,rate?:number)=>void}){
      {!online&&<p><WifiOff size={16}/> Сейчас нет подключения к интернету.</p>}
      <p>{local.length?'Для аудирования без интернета попробуй локальный английский голос.': 'Чтобы пользоваться аудированием без интернета, установи английский системный голос на устройстве и проверь его доступность после перезагрузки приложения.'}</p>
      {voices.length>0&&<><label className="field">Английский голос на этом устройстве<select value={voices.some(v=>v.uri===selected)?selected:''} onChange={event=>{setSelected(event.target.value);setMessage(savePreferredVoice(event.target.value)?'Выбор голоса сохранён для этого устройства':'Выбор действует до закрытия приложения; браузер не разрешил сохранить его.');}}><option value="">Выбрать автоматически</option>{voices.map(v=><option key={v.uri} value={v.uri}>{v.name} · {v.lang} · {v.local?'локальный':'сетевой'}</option>)}</select></label><div className="voice-list"><strong>Доступные голоса</strong><ul>{voices.slice(0,8).map(v=><li key={v.uri}>{v.name} · {v.lang} · {v.local?'На устройстве':'Может требовать интернет'}</li>)}</ul></div></>}
-     <div className="inline-actions"><button className="secondary" type="button" onClick={()=>setVoices(window.speechSynthesis.getVoices().filter(v=>/^en(?:-|$)/i.test(v.lang)).map(v=>({name:v.name,lang:v.lang,local:v.localService,uri:v.voiceURI})))}><RefreshCw size={17}/> Проверить снова</button><button className="secondary" type="button" onClick={()=>say('Hello! Let us learn English together.',0.9)}><Volume2 size={17}/> Проверить звук</button></div>{message&&<p role="status">{message}</p>}
+     <div className="inline-actions"><button className="secondary" type="button" onClick={()=>setVoices(window.speechSynthesis.getVoices().filter(v=>/^en(?:-|$)/i.test(v.lang)).map(v=>({name:v.name,lang:v.lang,local:v.localService,uri:v.voiceURI})))}><RefreshCw size={17}/> Проверить снова</button><button className="secondary" type="button" onClick={()=>say('Hello! Let us learn English together.',0.9)}><Volume2 size={17}/> Проверить звук</button><button className="secondary" type="button" disabled={!online} onClick={()=>say('Hello! Let us learn English together.',0.9,true)}>Проверить системный выбор</button></div>{message&&<p role="status">{message}</p>}
      <p>Качество голоса и работа офлайн зависят от браузера и настроек устройства. Эта проверка не гарантирует воспроизведение без интернета.</p>
    </>}
  </section>;

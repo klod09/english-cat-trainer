@@ -42,6 +42,25 @@ async function setup(page:Page,admin=true){
  return {calls,setFailure:(value:boolean)=>{fail=value;}};
 }
 
+test('диагностика озвучивания показывает ошибку и проверяет системный выбор',async({page})=>{
+ await page.addInitScript(()=>{
+  const state={calls:[] as {voice?:string;lang:string}[],cancelled:0};
+  Object.assign(window,{speechTest:state});
+  Object.defineProperty(window,'SpeechSynthesisUtterance',{value:class {text:string;voice?:{voiceURI:string};lang='';onstart?:()=>void;onerror?:(e:{error:string})=>void;constructor(text:string){this.text=text;}}});
+  Object.defineProperty(window,'speechSynthesis',{value:{speaking:false,pending:false,paused:false,
+   getVoices:()=>[{name:'English local',voiceURI:'local',lang:'en-GB',localService:true}],
+   addEventListener(){},removeEventListener(){},resume(){},cancel(){state.cancelled++;},
+   speak(u:{voice?:{voiceURI:string};lang:string;onstart?:()=>void;onerror?:(e:{error:string})=>void}){
+    state.calls.push({voice:u.voice?.voiceURI,lang:u.lang});if(u.voice)u.onerror?.({error:'synthesis-unavailable'});else u.onstart?.();
+   },
+  }});
+ });
+ await setup(page);await page.getByRole('button',{name:'Профиль',exact:true}).filter({visible:true}).click();
+ await page.getByRole('button',{name:'Проверить звук',exact:true}).click();await expect(page.getByRole('alert')).toContainText('synthesis-unavailable');
+ await page.getByRole('button',{name:'Проверить системный выбор',exact:true}).click();await expect(page.getByRole('alert')).toContainText('начал озвучивание');
+ expect(await page.evaluate(()=>(window as unknown as {speechTest:unknown}).speechTest)).toEqual({calls:[{voice:'local',lang:'en-GB'},{lang:'en-US'}],cancelled:0});
+});
+
 test('администратор меняет аватар, отменяет резерв и приглашает нового участника',async({page},testInfo)=>{
  const {calls}=await setup(page);
  await expect(page.getByText('Все три места заняты или зарезервированы.')).toBeVisible();

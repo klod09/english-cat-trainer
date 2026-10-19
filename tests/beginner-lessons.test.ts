@@ -10,7 +10,7 @@ describe('Extended beginner curriculum', () => {
     expect(ids).toContain('a2-travel');
     expect(ids).toContain('a1-articles');
     expect(ids).toContain('a2-future-plans');
-    expect(lessons.length).toBe(288);
+    expect(lessons.length).toBe(320);
   });
 
   it('places new lessons before their level checkpoint', () => {

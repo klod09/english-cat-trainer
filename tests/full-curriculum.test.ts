@@ -8,7 +8,7 @@ describe('Full-length A1-B2 curriculum', () => {
     expect(fullCurriculum).toHaveLength(256);
     expect(fullCurriculum.reduce((count, lesson) => count + lesson.exercises.length, 0)).toBe(2560);
     expect(lessons).toHaveLength(320);
-    expect(lessons.reduce((count, lesson) => count + lesson.exercises.length, 0)).toBe(3000);
+    expect(lessons.reduce((count, lesson) => count + lesson.exercises.length, 0)).toBe(3036);
     expect(new Set(lessons.map(lesson => lesson.id)).size).toBe(lessons.length);
   });
 

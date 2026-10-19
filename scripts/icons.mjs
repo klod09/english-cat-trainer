@@ -1,0 +1,1 @@
+import{Resvg}from'@resvg/resvg-js';import{readFile,writeFile}from'node:fs/promises';const svg=await readFile('public/cat.svg','utf8');for(const size of [192,512])await writeFile(`public/icon-${size}.png`,new Resvg(svg,{fitTo:{mode:'width',value:size},background:'#FFF8F0'}).render().asPng());

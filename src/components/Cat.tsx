@@ -1,0 +1,1 @@
+export function Cat({mood='read', className=''}:{mood?:string;className?:string}) {return <div className={`cat ${className}`}><img src="/cat.svg" alt="Рыжий кот Рыжик с книгой"/>{mood==='listen'&&<span className="cat-accessory">🎧</span>}{mood==='award'&&<span className="cat-accessory">🏆</span>}</div>}

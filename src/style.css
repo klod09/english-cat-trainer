@@ -52,3 +52,8 @@
 .speech-practice small{color:var(--muted);line-height:1.5}
 .speech-practice p{font-size:12px;line-height:1.5;overflow-wrap:anywhere}
 .speech-practice [role=alert]{color:#b54224}
+
+.voice-list{margin:12px 0 18px;padding:14px;border-radius:13px;background:var(--bg);border:1px solid var(--line)}
+.voice-list strong{font-size:12px}
+.voice-list ul{padding-left:19px;margin:9px 0 0;display:grid;gap:6px}
+.voice-list li{font-size:12px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}

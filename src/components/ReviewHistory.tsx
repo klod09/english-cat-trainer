@@ -13,6 +13,7 @@ export function ReviewFilters({skill,level,onSkill,onLevel}:{skill:ReviewSkill;l
 
 export function ReviewHistory({events,onBack,onReview}:{events:StudyEvent[];onBack:()=>void;onReview:(skill:ReviewSkill,level:ReviewLevel,mode:ReviewMode)=>void}){
  const [skill,setSkill]=useState<ReviewSkill>('all'),[level,setLevel]=useState<ReviewLevel>('all'),[status,setStatus]=useState<'open'|'corrected'>('open'),[limit,setLimit]=useState(20);
+ const [mode,setMode]=useState<ReviewMode>('mistakes');
  const history=mistakeHistory(events);
  const filtered=history.filter(item=>{
   const lesson=lessons.find(lesson=>lesson.id===item.lesson)!;
@@ -24,7 +25,8 @@ export function ReviewHistory({events,onBack,onReview}:{events:StudyEvent[];onBa
   <div className="page-heading"><div><span className="eyebrow">ОШИБКИ ПОМОГАЮТ УЧИТЬСЯ</span><h1>История ошибок</h1><p>Успешный первый ответ в уроке или повторении отмечает ошибку как исправленную.</p></div><RefreshCw className="heading-icon"/></div>
   <section className="card settings-card"><ReviewFilters skill={skill} level={level} onSkill={value=>{setSkill(value);setLimit(20);}} onLevel={value=>{setLevel(value);setLimit(20);}}/>
    <div className="filter-tabs" role="group" aria-label="Состояние ошибок"><button className={status==='open'?'selected':''} aria-pressed={status==='open'} onClick={()=>{setStatus('open');setLimit(20);}}>Нужно повторить · {open.length}</button><button className={status==='corrected'?'selected':''} aria-pressed={status==='corrected'} onClick={()=>{setStatus('corrected');setLimit(20);}}>Исправлено · {corrected.length}</button></div>
-   <div className="inline-actions"><button className="primary" onClick={()=>onReview(skill,level,status==='open'?'mistakes':'mixed')}>{status==='open'?'Повторить задания':'Смешанная тренировка'}</button></div>
+   <label className="review-skill">Режим тренировки<select aria-label="Режим тренировки" value={mode} onChange={event=>setMode(event.target.value as ReviewMode)}><option value="mistakes">Работа над ошибками</option><option value="mixed">Смешанная тренировка</option></select></label>
+   <div className="inline-actions"><button className="primary" onClick={()=>onReview(skill,level,mode)}>{mode==='mistakes'?'Повторить задания':'Смешанная тренировка'}</button></div>
    <p className="muted">Исправления в старых повторениях могут отсутствовать в истории. Уровень обозначает материал курса, а не оценку твоих знаний.</p>
   </section>
   {!items.length?<section className="card" role="status"><Cat mood="rest" className="rest-cat"/><h3>{status==='open'?'Ошибок для повторения пока нет':'Исправленных ошибок пока нет'}</h3><p>{status==='open'?'Здесь появятся сложные задания из завершённых уроков и новых повторений.':'Пройди сложное задание без ошибки с первой попытки — и оно появится здесь.'}</p></section>

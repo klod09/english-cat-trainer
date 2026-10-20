@@ -39,9 +39,10 @@ test('история ошибок: исправление в повторени�
 });
 
 test('смешанная тренировка: уровни и навыки, без заданий из незнакомого материала',async({page},testInfo)=>{
+ await page.getByRole('button',{name:'История ошибок',exact:true}).click();
  await page.getByLabel('Уровень материала').selectOption('B2');
  await page.getByLabel('Режим тренировки').selectOption('mixed');
- await page.getByRole('button',{name:'Начать повторение выбранного навыка'}).click();
+ await page.getByRole('button',{name:'Смешанная тренировка',exact:true}).click();
  await expect(page.getByRole('alert')).toContainText('пока нет доступных заданий');
  await page.getByRole('button',{name:'Профиль',exact:true}).filter({visible:true}).click();
  const selected=['A1','A2','B1','B2'].map(level=>lessons.find(lesson=>lesson.level===level)!);
@@ -49,11 +50,13 @@ test('смешанная тренировка: уровни и навыки, б�
  await page.locator('input[type=file]').setInputFiles({name:'review-fixture.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({version:1,user:'local-learner',events}))});
  await expect(page.getByRole('alert')).toContainText('объединена');
  await page.getByRole('button',{name:'Главная',exact:true}).filter({visible:true}).click();
+ await page.getByRole('button',{name:'История ошибок',exact:true}).click();
+ await page.getByLabel('Режим тренировки').selectOption('mixed');
  await page.getByLabel('Уровень материала').selectOption('B1');
  await page.getByLabel('Выбери навык для повторения').selectOption('read');
  await page.screenshot({path:testInfo.outputPath('review-controls.png'),fullPage:true});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
- await page.getByRole('button',{name:'Начать повторение выбранного навыка'}).click();
+ await page.getByRole('button',{name:'Смешанная тренировка',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Смешанная тренировка'})).toBeVisible();
  await expect(page.getByText('Чередуем доступные навыки и уровни (B1)',{exact:false})).toBeVisible();
  await page.getByRole('button',{name:'Продолжить',exact:true}).click();
